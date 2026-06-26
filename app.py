@@ -78,39 +78,110 @@ st.markdown(
 st.write("---")
 
 # ==========================================================
+# CITY COORDINATES
+# ==========================================================
+
+locations = {
+    "Chennai": {
+        "Anna Nagar": (13.0878, 80.2101),
+        "T. Nagar": (13.0418, 80.2341),
+        "Adyar": (13.0067, 80.2574),
+        "Velachery": (12.9815, 80.2180),
+        "Tambaram": (12.9249, 80.1000),
+        "Porur": (13.0352, 80.1586)
+    },
+
+    "Bangalore": {
+        "Whitefield": (12.9698, 77.7499),
+        "Indiranagar": (12.9784, 77.6408),
+        "Koramangala": (12.9352, 77.6245),
+        "Electronic City": (12.8399, 77.6770)
+    },
+
+    "Hyderabad": {
+        "Gachibowli": (17.4401, 78.3489),
+        "Madhapur": (17.4483, 78.3915),
+        "Banjara Hills": (17.4126, 78.4482)
+    },
+
+    "Mumbai": {
+        "Andheri": (19.1136, 72.8697),
+        "Bandra": (19.0596, 72.8295),
+        "Powai": (19.1197, 72.9050)
+    }
+}
+# ==========================================================
 # SIDEBAR
 # ==========================================================
 
-st.sidebar.title("Input Details")
+st.sidebar.title("📝 Input Details")
+
+# ==========================================================
+# DELIVERY PARTNER DETAILS
+# ==========================================================
+
+st.sidebar.subheader("🚴 Delivery Partner")
 
 age = st.sidebar.slider(
     "Delivery Person Age",
-    18,
-    60,
-    30
+    min_value=18,
+    max_value=60,
+    value=30,
+    help="Age of the delivery partner."
 )
 
 rating = st.sidebar.slider(
     "Delivery Rating",
-    1.0,
-    5.0,
-    4.5,
-    0.1
+    min_value=1.0,
+    max_value=5.0,
+    value=4.5,
+    step=0.1,
+    help="""
+Customer rating of the delivery partner.
+
+⭐ 5.0 = Excellent
+⭐ 4.5 = Very Good
+⭐ 4.0 = Good
+⭐ 3.5 = Average
+"""
 )
 
 vehicle_condition = st.sidebar.selectbox(
     "Vehicle Condition",
-    [0,1,2]
+    [0, 1, 2],
+    format_func=lambda x: {
+        0: "Poor",
+        1: "Fair",
+        2: "Good"
+    }[x],
+    help="""
+Vehicle Condition
+
+0 = Poor
+1 = Fair
+2 = Good
+"""
 )
 
 multiple = st.sidebar.selectbox(
     "Multiple Deliveries",
-    [0,1,2,3]
+    [0, 1, 2],
+    format_func=lambda x: {
+        0: "Only this order",
+        1: "Two orders",
+        2: "Three or More Orders"
+    }[x],
+    help="""
+Number of orders assigned to the rider.
+"""
 )
 
 festival = st.sidebar.selectbox(
     "Festival",
-    ["No","Yes"]
+    ["No", "Yes"],
+    help="""
+Select 'Yes' if today is a festival or public holiday.
+"""
 )
 
 city = st.sidebar.selectbox(
@@ -119,7 +190,14 @@ city = st.sidebar.selectbox(
         "Urban",
         "Semi-Urban",
         "Metropolitian"
-    ]
+    ],
+    help="""
+Urban = City
+
+Semi-Urban = Town
+
+Metropolitian = Metro City
+"""
 )
 
 weather = st.sidebar.selectbox(
@@ -131,7 +209,10 @@ weather = st.sidebar.selectbox(
         "Stormy",
         "Windy",
         "Sandstorms"
-    ]
+    ],
+    help="""
+Current weather condition.
+"""
 )
 
 traffic = st.sidebar.selectbox(
@@ -141,7 +222,16 @@ traffic = st.sidebar.selectbox(
         "Medium",
         "High",
         "Jam"
-    ]
+    ],
+    help="""
+Low = Light Traffic
+
+Medium = Moderate Traffic
+
+High = Heavy Traffic
+
+Jam = Traffic Jam
+"""
 )
 
 order_type = st.sidebar.selectbox(
@@ -151,7 +241,10 @@ order_type = st.sidebar.selectbox(
         "Meal",
         "Buffet",
         "Drinks"
-    ]
+    ],
+    help="""
+Type of food ordered.
+"""
 )
 
 vehicle = st.sidebar.selectbox(
@@ -161,64 +254,129 @@ vehicle = st.sidebar.selectbox(
         "scooter",
         "electric_scooter",
         "bicycle"
-    ]
+    ],
+    help="""
+Vehicle used for delivery.
+"""
 )
 
 st.sidebar.write("---")
 
-st.sidebar.subheader("Restaurant Location")
+# ==========================================================
+# RESTAURANT LOCATION
+# ==========================================================
 
-res_lat = st.sidebar.number_input(
-    "Restaurant Latitude",
-    value=13.0827
+st.sidebar.subheader("📍 Restaurant Location")
+
+restaurant_city = st.sidebar.selectbox(
+    "Restaurant City",
+    list(locations.keys())
 )
 
-res_lon = st.sidebar.number_input(
-    "Restaurant Longitude",
-    value=80.2707
+restaurant_area = st.sidebar.selectbox(
+    "Restaurant Area",
+    list(locations[restaurant_city].keys())
 )
 
-st.sidebar.subheader("Delivery Location")
+res_lat, res_lon = locations[restaurant_city][restaurant_area]
 
-del_lat = st.sidebar.number_input(
-    "Delivery Latitude",
-    value=13.0527
+st.sidebar.success(
+    f"""
+City : {restaurant_city}
+
+Area : {restaurant_area}
+"""
 )
 
-del_lon = st.sidebar.number_input(
-    "Delivery Longitude",
-    value=80.2207
+# ==========================================================
+# DELIVERY LOCATION
+# ==========================================================
+
+st.sidebar.subheader("🏠 Delivery Location")
+
+delivery_city = st.sidebar.selectbox(
+    "Delivery City",
+    list(locations.keys())
 )
 
-st.sidebar.write("---")
+delivery_area = st.sidebar.selectbox(
+    "Delivery Area",
+    list(locations[delivery_city].keys())
+)
+
+del_lat, del_lon = locations[delivery_city][delivery_area]
+
+st.sidebar.success(
+    f"""
+City : {delivery_city}
+
+Area : {delivery_area}
+"""
+)
+
+# ==========================================================
+# ORDER DETAILS
+# ==========================================================
+
+st.sidebar.subheader("🕒 Order Details")
 
 order_hour = st.sidebar.slider(
     "Order Hour",
     0,
     23,
-    12
+    12,
+    help="""
+Hour when the customer placed the order.
+
+Examples
+
+08 = 8 AM
+
+13 = 1 PM
+
+18 = 6 PM
+
+22 = 10 PM
+"""
 )
 
 pickup_hour = st.sidebar.slider(
     "Pickup Hour",
     0,
     23,
-    12
+    12,
+    help="""
+Hour when the restaurant handed the order to the delivery partner.
+"""
 )
 
-day = st.sidebar.slider(
+day = st.sidebar.selectbox(
     "Day Of Week",
-    0,
-    6,
-    2
+    [0, 1, 2, 3, 4, 5, 6],
+    format_func=lambda x: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+    ][x],
+    help="Select the day the order was placed."
 )
 
 weekend = st.sidebar.selectbox(
     "Weekend",
-    [0,1]
+    [0, 1],
+    format_func=lambda x: "No" if x == 0 else "Yes",
+    help="""
+No = Weekday
+
+Yes = Saturday or Sunday
+"""
 )
 
-# ==========================================================
+st.sidebar.write("---")# ==========================================================
 # DISTANCE
 # ==========================================================
 
